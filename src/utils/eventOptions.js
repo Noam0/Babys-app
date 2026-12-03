@@ -7,7 +7,8 @@ import {
   Layers,
   Moon,
   Sun,
-  Syringe
+  Syringe,
+  Pill
 } from 'lucide-react'
 
 export const EVENT_TYPE_LABELS = {
@@ -37,7 +38,8 @@ export const ACTION_OPTIONS = {
   ],
   medication: [
     { label: 'קלקסן (מיכל)', value: 'clexane_michal', icon: Syringe },
-    { label: 'ויטמין די (גפן)', value: 'vitamin_d_gefen', icon: Sun }
+    { label: 'ויטמין די (גפן)', value: 'vitamin_d_gefen', icon: Sun },
+    { label: 'ברזל', value: 'iron', icon: Pill }
   ]
 }
 

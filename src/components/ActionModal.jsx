@@ -10,6 +10,10 @@ const ActionModal = ({ action, onClose, onSubmit }) => {
       if (customText.trim()) {
         onSubmit(action.id, { custom: customText.trim() })
       }
+    } else if (action.durationOptions) {
+      if (selectedOption) {
+        onSubmit(action.id, { duration: selectedOption * 60 })
+      }
     } else if (selectedOption) {
       onSubmit(action.id, { option: selectedOption })
     }
@@ -41,6 +45,25 @@ const ActionModal = ({ action, onClose, onSubmit }) => {
               className="w-full px-3 py-2.5 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 text-base"
               autoFocus
             />
+          </div>
+        ) : action.durationOptions ? (
+          <div className="grid grid-cols-2 gap-2 mb-4">
+            {action.durationOptions.map((minutes) => {
+              const selected = selectedOption === minutes
+              return (
+                <button
+                  key={minutes}
+                  onClick={() => setSelectedOption(minutes)}
+                  className={`py-4 rounded-xl font-bold text-lg transition-all
+                    ${selected
+                      ? 'bg-primary-500 text-white shadow-md scale-105'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                >
+                  {minutes} דק&apos;
+                </button>
+              )
+            })}
           </div>
         ) : (
           <div className="space-y-2 mb-4">

@@ -1,19 +1,10 @@
-import { useState, useEffect } from 'react'
-import { Baby, Package, Moon, Activity, Pill, Plus, Square } from 'lucide-react'
+import { useState } from 'react'
+import { Baby, Package, Moon, Activity, Pill, Plus } from 'lucide-react'
 import ActionModal from './ActionModal'
 import { ACTION_OPTIONS } from '../utils/eventOptions'
 
-const TUMMY_START_KEY = 'gefenTummyStart'
-
-const secondsSince = (isoTime) => Math.floor((Date.now() - new Date(isoTime)) / 1000)
-
 const QuickActions = ({ onAddEvent }) => {
   const [activeModal, setActiveModal] = useState(null)
-  const [tummyStartTime, setTummyStartTime] = useState(() => localStorage.getItem(TUMMY_START_KEY))
-  const [tummyTimeSeconds, setTummyTimeSeconds] = useState(() =>
-    tummyStartTime ? secondsSince(tummyStartTime) : 0
-  )
-  const tummyTimeRunning = Boolean(tummyStartTime)
 
   const actions = [
     {
@@ -41,7 +32,8 @@ const QuickActions = ({ onAddEvent }) => {
       id: 'tummy',
       icon: Activity,
       label: 'זמן בטן',
-      color: 'tummy'
+      color: 'tummy',
+      durationOptions: [5, 10, 20, 30]
     },
     {
       id: 'medication',
@@ -59,41 +51,8 @@ const QuickActions = ({ onAddEvent }) => {
     }
   ]
 
-  useEffect(() => {
-    if (!tummyStartTime) return
-    const interval = setInterval(() => {
-      setTummyTimeSeconds(secondsSince(tummyStartTime))
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [tummyStartTime])
-
-  const handleActionClick = async (action) => {
-    if (action.id === 'tummy') {
-      if (tummyTimeRunning) {
-        const startTime = tummyStartTime
-        localStorage.removeItem(TUMMY_START_KEY)
-        setTummyStartTime(null)
-        setTummyTimeSeconds(0)
-        await onAddEvent('tummy', { duration: secondsSince(startTime) }, startTime)
-      } else {
-        const startTime = new Date().toISOString()
-        localStorage.setItem(TUMMY_START_KEY, startTime)
-        setTummyStartTime(startTime)
-        setTummyTimeSeconds(0)
-      }
-    } else if (action.directAction) {
-      // Other direct actions
-      await onAddEvent(action.id, { action: 'started' })
-    } else {
-      // Open modal for sub-options
-      setActiveModal(action.id)
-    }
-  }
-
-  const formatTimerDisplay = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+  const handleActionClick = (action) => {
+    setActiveModal(action.id)
   }
 
   const handleModalSubmit = async (eventType, details) => {
@@ -109,9 +68,7 @@ const QuickActions = ({ onAddEvent }) => {
           {actions.map((action) => {
             const Icon = action.icon
             const bgColors = getColorClasses(action.color)
-            const isTummyTime = action.id === 'tummy'
-            const isTummyRunning = isTummyTime && tummyTimeRunning
-            
+
             return (
               <button
                 key={action.id}
@@ -120,22 +77,10 @@ const QuickActions = ({ onAddEvent }) => {
                   hover:shadow-lg active:scale-95 transition-all duration-200 
                   rounded-xl p-4 flex flex-col items-center justify-center gap-2 
                   font-semibold shadow-md touch-manipulation
-                  min-h-[88px] ${isTummyRunning ? 'ring-4 ring-white ring-offset-2' : ''}`}
+                  min-h-[88px]`}
               >
-                {isTummyRunning ? (
-                  <>
-                    <Square size={24} strokeWidth={2} className="text-white drop-shadow-md" />
-                    <span className="text-xl font-bold text-white drop-shadow-md">
-                      {formatTimerDisplay(tummyTimeSeconds)}
-                    </span>
-                    <span className="text-[11px] text-white drop-shadow-md">לחץ לסיום</span>
-                  </>
-                ) : (
-                  <>
-                    <Icon size={26} strokeWidth={2} className="text-white drop-shadow-md" />
-                    <span className="text-sm text-white drop-shadow-md">{action.label}</span>
-                  </>
-                )}
+                <Icon size={26} strokeWidth={2} className="text-white drop-shadow-md" />
+                <span className="text-sm text-white drop-shadow-md">{action.label}</span>
               </button>
             )
           })}
