@@ -143,16 +143,18 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))]" dir="rtl">
-      <div className="sticky top-0 z-40 bg-gradient-to-b from-blue-50 to-blue-50/80 backdrop-blur-sm px-4">
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          className="p-2 -mr-2 text-gray-600"
-          aria-label="עוד"
-        >
-          <Menu size={22} />
-        </button>
-      </div>
+      {view === 'main' && (
+        <div className="sticky top-0 z-40 bg-gradient-to-b from-blue-50 to-blue-50/80 backdrop-blur-sm px-4">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="p-2 -mr-2 text-gray-600"
+            aria-label="עוד"
+          >
+            <Menu size={22} />
+          </button>
+        </div>
+      )}
 
       <ViewsDrawer
         open={menuOpen}
