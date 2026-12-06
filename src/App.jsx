@@ -10,7 +10,9 @@ import ProfileView from './components/ProfileView'
 import Login from './components/Login'
 import FamilySetup from './components/FamilySetup'
 import Toast from './components/Toast'
-import { Home, History, User } from 'lucide-react'
+import ViewsDrawer from './components/ViewsDrawer'
+import { EXTRA_VIEWS } from './views/extraViews'
+import { Home, History, Menu, User } from 'lucide-react'
 import { isWithinLast24Hours } from './utils/dateUtils'
 
 const NAV_ITEMS = [
@@ -27,6 +29,7 @@ const FullScreenMessage = ({ children }) => (
 
 function App() {
   const [view, setView] = useState('main')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const [session, setSession] = useState(null)
   const [authReady, setAuthReady] = useState(false)
@@ -135,9 +138,33 @@ function App() {
 
   const recentEvents = events.rows.filter(e => isWithinLast24Hours(e.timestamp))
   const latestWeightId = events.rows.find(e => e.event_type === 'weight')?.id
+  const extraView = EXTRA_VIEWS.find((item) => item.id === view)
+  const ExtraView = extraView?.component
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))]" dir="rtl">
+      <div className="sticky top-0 z-40 bg-gradient-to-b from-blue-50 to-blue-50/80 backdrop-blur-sm px-4">
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className="p-2 -mr-2 text-gray-600"
+          aria-label="עוד"
+        >
+          <Menu size={22} />
+        </button>
+      </div>
+
+      <ViewsDrawer
+        open={menuOpen}
+        views={EXTRA_VIEWS}
+        activeId={view}
+        onSelect={(id) => {
+          setView(id)
+          setMenuOpen(false)
+        }}
+        onClose={() => setMenuOpen(false)}
+      />
+
       <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 pb-safe-bottom">
         <div className="flex justify-around items-stretch">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
@@ -155,7 +182,9 @@ function App() {
         </div>
       </nav>
 
-      <div className="px-4 pt-safe-top">
+      <div className="px-4">
+        {ExtraView && <ExtraView events={events.rows} />}
+
         {view === 'main' && (
           <>
             <Header
